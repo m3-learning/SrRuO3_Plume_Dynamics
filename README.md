@@ -41,3 +41,15 @@ This repository provides:
 ├── README.md                # Project overview (this file)
 └── LICENSE                  # License information
 ```
+
+## Rerun Notebook 3
+
+Notebook 3 reads the paper dataset from `../data` by default. Set
+`SRO_DATA_DIR` to a local directory containing `XRD_RSM/` and `AFM/` if
+the Synology link is unavailable. The raw scans and AFM files are required
+to rerun the notebook.
+
+Set `SRO_FIGURES_DIR` to a writable export directory for the 600 dpi PNG,
+SVG, and TIFF files. The default is `../figures/generated` from the notebook
+directory. Git stores the compact paper [Figure 2 preview](jupyterbook/_build/html/_images/Figure2-XRD_RSM.png)
+used by the published HTML. Keep full-resolution exports in external storage.

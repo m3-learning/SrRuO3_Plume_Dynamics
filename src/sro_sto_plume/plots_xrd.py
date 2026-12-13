@@ -60,9 +60,9 @@ def plot_xrd_figure(files, sample_index, fig, ax, xrange, yrange, title, filenam
     # reference lines/labels
     draw_lines(ax, x_values=[STO_x_peak, STO_x_peak], y_values=[1e3, 3e15],
                style={'color': 'gray', 'linestyle': 'dashed', 'linewidth': 1})
-    ax.text(STO_x_peak, 4e15, 'STO\n(002)', fontsize=10, ha='center')
+    ax.text(STO_x_peak, 4e15, 'STO\n002', fontsize=10, ha='center')
 
-    ax.text(45.9121, 5e14, 'SRO\n(220)', fontsize=10, ha='center')
+    ax.text(45.9121, 5e14, 'SRO\n220', fontsize=10, ha='center')
     ax.text(SRO_bulk_x_peak, 10, 'SRO\n(bulk)', fontsize=10, ha='center')
     draw_lines(ax, x_values=[SRO_bulk_x_peak, SRO_bulk_x_peak], y_values=[2e3, 2e14],
                style={'color': 'gray', 'linestyle': 'dashdot', 'linewidth': 0.8})
@@ -200,8 +200,8 @@ def plot_xrd_multiple(
     # RSM (103) strip
     rsm103_files = sorted(rsm103_files, key=lambda x: sample_IDs.index(Path(x).parts[-2]))
     plot_params_103 = {
-        "xlim": (1.582, 1.64),
-        "ylim": (4.72, 4.86),
+        "xlim": (1.589, 1.639),
+        "ylim": (4.75, 4.85),
         "vmax": 3000,
         "label_fontsize": 10,
         "tick_fontsize": 8,
