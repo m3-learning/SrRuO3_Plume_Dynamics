@@ -440,9 +440,9 @@ def plume_metrics_summary(df_frame_metrics, plume_recording_root, label=True):
     axes_dict['3'].get_legend().remove()
     if label:
         labelfigs(axes=axes_dict['3'], number=2, size=15, style='bw', inset_fraction=(0.2, 0.05))
+    axes_dict['3'].axvline(x=0.028, color='red', ymin=0.15, ymax=0.38, linestyle='--', linewidth=0.8)
     axes_dict['3'].axvline(x=0.029, color='red', ymin=0.15, ymax=0.38, linestyle='--', linewidth=0.8)
-    axes_dict['3'].axvline(x=0.030, color='red', ymin=0.15, ymax=0.38, linestyle='--', linewidth=0.8)
-    axes_dict['3'].text(0.0295, 1e4, 'Estimated\nIncident Velocity', fontsize=8, color='red', ha='center', bbox=dict(facecolor='none', edgecolor='none'))
+    axes_dict['3'].text(0.0285, 1e4, 'Estimated\nIncident Velocity', fontsize=8, color='red', ha='center', bbox=dict(facecolor='none', edgecolor='none'))
     
     return fig_all, axes_dict
 
