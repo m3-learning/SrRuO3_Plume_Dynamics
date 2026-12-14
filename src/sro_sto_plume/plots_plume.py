@@ -105,19 +105,24 @@ def plot_temporal_violins(df_plume_metrics, label=True):
 
 # ---------- Combined temporal variation ----------
 def plot_combined_temporal_variation(df_sample, sample_names, df_plume_metrics, label=True):
-    figsize = (8, 6)
+    # This variant compares only the five sequential growths.
+    sample_names = list(sample_names[:5])
+    df_plume_metrics = df_plume_metrics[df_plume_metrics["Sample Name"].isin(sample_names)].copy()
+    df_plume_metrics["Sample Name"] = df_plume_metrics["Sample Name"].astype(str)
+    figsize = (9, 12)
     subfigures_dict = {
-        '1_1': {"position": [0, 3, 1.5, 2.6], 'skip_margin': True, 'margin_pts': 5},
-        '1_2': {"position": [1.8, 3, 1.5, 2.6], 'skip_margin': True, 'margin_pts': 5},
-        '1_3': {"position": [3.6, 3, 1.5, 2.6], 'skip_margin': True, 'margin_pts': 5},
-        '1_4': {"position": [5.4, 3, 1.5, 2.6], 'skip_margin': True, 'margin_pts': 5},
-        '1_5': {"position": [7.2, 3, 1.7, 2.6], 'skip_margin': True, 'margin_pts': 5},
+        '1_1': {"position": [0, 3.2, 1.5, 2.6], 'skip_margin': True, 'margin_pts': 5},
+        '1_2': {"position": [1.8, 3.2, 1.5, 2.6], 'skip_margin': True, 'margin_pts': 5},
+        '1_3': {"position": [3.6, 3.2, 1.5, 2.6], 'skip_margin': True, 'margin_pts': 5},
+        '1_4': {"position": [5.4, 3.2, 1.5, 2.6], 'skip_margin': True, 'margin_pts': 5},
+        '1_5': {"position": [7.2, 3.2, 1.7, 2.6], 'skip_margin': True, 'margin_pts': 5},
         '2_1': {"position": [0, 0, 1.5, 2.6], 'skip_margin': True, 'margin_pts': 5},
         '2_2': {"position": [1.8, 0, 1.5, 2.6], 'skip_margin': True, 'margin_pts': 5},
         '2_3': {"position": [3.6, 0, 1.5, 2.6], 'skip_margin': True, 'margin_pts': 5},
         '2_4': {"position": [5.4, 0, 1.5, 2.6], 'skip_margin': True, 'margin_pts': 5},
         '2_5': {"position": [7.2, 0, 1.7, 2.6], 'skip_margin': True, 'margin_pts': 5},
-        '3':   {"position": [0.1, 6.2, 8.5, 6], 'skip_margin': True, 'margin_pts': 5},
+        'violin_area': {"position": [0.1, 9.5, 8.5, 2.4], 'skip_margin': True, 'margin_pts': 5},
+        'violin_velocity': {"position": [0.1, 6.4, 8.5, 2.4], 'skip_margin': True, 'margin_pts': 5},
     }
     fig, axes_dict = layout_subfigures_inches(figsize, subfigures_dict)
     axes_1 = [axes_dict[f'1_{i}'] for i in range(1, 6)]
@@ -126,9 +131,11 @@ def plot_combined_temporal_variation(df_sample, sample_names, df_plume_metrics, 
     for i, ax, sample in zip(range(2,7), axes_1, sample_names):
         df_pivot = df_sample[df_sample['Sample Name']==sample].pivot(index="Plume Index", columns="Time (µs)", values='Area (a.u.)')
         df_pivot = df_pivot.loc[:, (df_pivot != 0).any(axis=0)]
-        sns.heatmap(df_pivot, cmap='viridis', cbar=False, ax=ax, vmin=0, vmax=17152)
-        set_labels(ax, xlabel="Time (µs)", ylabel=("Plume Index" if i==0 else ""),
+        sns.heatmap(df_pivot, cmap='viridis', cbar=False, ax=ax, xticklabels=2, vmin=0, vmax=17152)
+        set_labels(ax, xlabel="Time (µs)", ylabel=("Plume Index" if i==2 else ""),
                    label_fontsize=10, ticklabel_fontsize=8, yaxis_style='float', show_ticks=False, tick_padding=2)
+        ax.tick_params(axis="x", labelrotation=90)
+        ax.collections[0].set_rasterized(True)
         if label:
             labelfigs(ax, number=i, size=15, style='wb', loc='tr', inset_fraction=(0.08, 0.08))
     set_cbar(fig, axes_1[-1], cbar_label='Area\n(a.u.)', scientific_notation=True, tick_in=True,
@@ -138,21 +145,21 @@ def plot_combined_temporal_variation(df_sample, sample_names, df_plume_metrics, 
         df_pivot = df_sample[df_sample['Sample Name']==sample].pivot(index="Plume Index", columns="Time (µs)", values='Velocity (m/s)')
         df_pivot = df_pivot.loc[:, (df_pivot != 0).any(axis=0)]
         df_pivot[df_pivot==0] = 200
-        sns.heatmap(df_pivot, cmap='viridis', cbar=False, ax=ax, norm=LogNorm(vmin=200, vmax=29257))
-        set_labels(ax, xlabel="Time (µs)", ylabel=("Plume Index" if i==5 else ""),
+        sns.heatmap(df_pivot, cmap='viridis', cbar=False, ax=ax, xticklabels=2, norm=LogNorm(vmin=200, vmax=29257))
+        set_labels(ax, xlabel="Time (µs)", ylabel=("Plume Index" if i==7 else ""),
                    label_fontsize=10, ticklabel_fontsize=8, yaxis_style='float', show_ticks=False, tick_padding=2)
+        ax.tick_params(axis="x", labelrotation=90)
+        ax.collections[0].set_rasterized(True)
         if label:
             labelfigs(ax, number=i, size=15, style='wb', loc='tr', inset_fraction=(0.08, 0.08))
     set_cbar(fig, axes_2[-1], cbar_label='Velocity\n(m/s)', scientific_notation=True, tick_in=True,
              logscale=True, ticklabel_fontsize=8, labelpad=0, fontsize=8)
 
-    axes_dict['3'].axis('off')
-    _, axes = layout_fig(2, 1, figsize=(8, 6), subplot_style='subplots', spacing=(0, 0.2),
-                         parent_ax=axes_dict['3'], layout='tight')
+    axes = [axes_dict['violin_area'], axes_dict['violin_velocity']]
 
     sns.violinplot(x='Sample Name', y='Max Area (a.u.)', data=df_plume_metrics, width=0.9,
-                   ax=axes[0], palette='deep', hue='Sample Name', legend=False)
-    mean_max_area = df_plume_metrics.groupby('Sample Name')['Max Area (a.u.)'].mean()
+                   ax=axes[0], palette='deep', hue='Sample Name', order=sample_names, hue_order=sample_names, dodge=False, legend=False)
+    mean_max_area = df_plume_metrics.groupby('Sample Name')['Max Area (a.u.)'].mean().reindex(sample_names)
     label_violinplot(axes[0], mean_max_area, label_type='average_value', text_pos='center',
                      value_format='scientific', text_size=10,
                      offset_parms={'x_type':'fixed','x_value':0,'y_type':'ratio','y_value':-0.05})
@@ -160,8 +167,8 @@ def plot_combined_temporal_variation(df_sample, sample_names, df_plume_metrics, 
         labelfigs(axes=axes[0], number=0, size=15, style='bw', loc='tr', inset_fraction=(0.15, 0.05))
 
     sns.violinplot(x='Sample Name', y='Incident Velocity (m/s)', data=df_plume_metrics, width=0.9,
-                   ax=axes[1], palette='deep', hue='Sample Name', legend=False)
-    mean_incident_velocity = df_plume_metrics.groupby('Sample Name')['Incident Velocity (m/s)'].mean()
+                   ax=axes[1], palette='deep', hue='Sample Name', order=sample_names, hue_order=sample_names, dodge=False, legend=False)
+    mean_incident_velocity = df_plume_metrics.groupby('Sample Name')['Incident Velocity (m/s)'].mean().reindex(sample_names)
     label_violinplot(axes[1], mean_incident_velocity, label_type='average_value', text_pos='center',
                      value_format='scientific', text_size=10,
                      offset_parms={'x_type':'fixed','x_value':0,'y_type':'ratio','y_value':-0.05})
@@ -200,7 +207,7 @@ def plot_combined_violin_heatmap(df_sample, sample_names, df_plume_metrics, labe
                         #  parent_ax=axes_dict['3'], layout='tight')
     ax = axes_dict['violin_area']
     sns.violinplot(x='Sample Name', y='Max Area (a.u.)', data=df_plume_metrics, width=0.9,
-                   ax=ax, palette='deep', hue='Sample Name', legend=False)
+                   ax=ax, palette='deep', hue='Sample Name', dodge=False, legend=False)
     mean_max_area = df_plume_metrics.groupby('Sample Name')['Max Area (a.u.)'].mean()
     label_violinplot(ax, mean_max_area, label_type='average_value', text_pos='center',
                      value_format='scientific', text_size=10, offset_parms={'x_type':'fixed','x_value':0,'y_type':'ratio','y_value':-0.05})
@@ -212,9 +219,11 @@ def plot_combined_violin_heatmap(df_sample, sample_names, df_plume_metrics, labe
     for i, ax, sample in zip(range(1,7), axes_1, sample_names):
         df_pivot = df_sample[df_sample['Sample Name']==sample].pivot(index="Plume Index", columns="Time (µs)", values='Area (a.u.)')
         df_pivot = df_pivot.loc[:, (df_pivot != 0).any(axis=0)]
-        sns.heatmap(df_pivot, cmap='viridis', cbar=False, ax=ax, vmin=0, vmax=17152)
+        sns.heatmap(df_pivot, cmap='viridis', cbar=False, ax=ax, xticklabels=2, vmin=0, vmax=17152)
         set_labels(ax, xlabel="Time (µs)", ylabel=("Plume Index" if ax is axes_1[0] else ""),
                    label_fontsize=10, ticklabel_fontsize=8, yaxis_style='float', show_ticks=False, tick_padding=2)
+        ax.tick_params(axis="x", labelrotation=90)
+        ax.collections[0].set_rasterized(True)
         if label:
             labelfigs(ax, number=i, size=15, style='wb', loc='tr', inset_fraction=(0.08, 0.08))
     set_cbar(fig, axes_1[-1], cbar_label='Area\n(a.u.)', scientific_notation=True, tick_in=True,
@@ -223,7 +232,7 @@ def plot_combined_violin_heatmap(df_sample, sample_names, df_plume_metrics, labe
 
     ax = axes_dict['violin_velocity']
     sns.violinplot(x='Sample Name', y='Incident Velocity (m/s)', data=df_plume_metrics, width=0.9,
-                   ax=ax, palette='deep', hue='Sample Name', legend=False)
+                   ax=ax, palette='deep', hue='Sample Name', dodge=False, legend=False)
     mean_incident_velocity = df_plume_metrics.groupby('Sample Name')['Incident Velocity (m/s)'].mean()
     label_violinplot(ax, mean_incident_velocity, label_type='average_value', text_pos='center',
                      value_format='scientific', text_size=10,
@@ -237,9 +246,11 @@ def plot_combined_violin_heatmap(df_sample, sample_names, df_plume_metrics, labe
         df_pivot = df_sample[df_sample['Sample Name']==sample].pivot(index="Plume Index", columns="Time (µs)", values='Velocity (m/s)')
         df_pivot = df_pivot.loc[:, (df_pivot != 0).any(axis=0)]
         df_pivot[df_pivot==0] = 200
-        sns.heatmap(df_pivot, cmap='viridis', cbar=False, ax=ax, norm=LogNorm(vmin=200, vmax=29257))
+        sns.heatmap(df_pivot, cmap='viridis', cbar=False, ax=ax, xticklabels=2, norm=LogNorm(vmin=200, vmax=29257))
         set_labels(ax, xlabel="Time (µs)", ylabel=("Plume Index" if ax is axes_2[0] else ""),
                    label_fontsize=10, ticklabel_fontsize=8, yaxis_style='float', show_ticks=False, tick_padding=2)
+        ax.tick_params(axis="x", labelrotation=90)
+        ax.collections[0].set_rasterized(True)
         if label:
             labelfigs(ax, number=i, size=15, style='wb', loc='tr', inset_fraction=(0.08, 0.08))
     set_cbar(fig, axes_2[-1], cbar_label='Velocity\n(m/s)', scientific_notation=True, tick_in=True,
