@@ -1,0 +1,2 @@
+sample,laser_repetition_rate_Hz,deposition_pulses,log_thickness_nm,growth_Angstrom_per_pulse,growth_nm_per_min
+G5,5,12357,71.8,0.058,1.74

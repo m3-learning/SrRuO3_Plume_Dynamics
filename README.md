@@ -42,6 +42,15 @@ This repository provides:
 └── LICENSE                  # License information
 ```
 
+## G5 growth parameters
+
+The [corrected G5 record](metadata/G5_growth_parameters.csv) uses a laser
+repetition rate of 5 Hz, confirmed by the person who recorded the run.
+The growth log gives a thickness of 71.8 nm for 12,357 deposition pulses.
+The corresponding average growth rate is 1.74 nm/min (71.8 × 5 × 60 / 12,357).
+This calculation uses the thickness in the growth log. The Laue-fringe
+estimate in the manuscript is reported separately.
+
 ## Rerun Notebook 3
 
 Notebook 3 reads the paper dataset from `../data` by default. Set
